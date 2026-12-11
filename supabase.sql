@@ -27,6 +27,11 @@ create table if not exists public.gc_products (
   created_at timestamptz not null default now()
 );
 
+alter table public.gc_products
+add column if not exists stock_quantity integer
+constraint gc_products_stock_quantity_check
+check (stock_quantity is null or (stock_quantity between 0 and 999999 and available = (stock_quantity > 0)));
+
 alter table public.gc_admins enable row level security;
 alter table public.gc_store enable row level security;
 alter table public.gc_products enable row level security;

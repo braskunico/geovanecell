@@ -1,6 +1,6 @@
 # Geovane Cell com painel da loja
 
-O site público fica em `/` e o painel do comprador em `/admin/`. O painel permite atualizar nome, frase de apresentação, WhatsApp, telefone, Instagram, endereço e horário. No catálogo, é possível cadastrar, editar e excluir produtos, enviar fotos e controlar preço, estoque e publicação. Os valores são exibidos em reais.
+O site público fica em `/` e o painel do comprador em `/admin/`. O painel permite atualizar nome, frase de apresentação, WhatsApp, telefone, Instagram, endereço e horário. No catálogo, é possível cadastrar, editar e excluir produtos, anexar fotos com prévia e controlar preço, quantidade em estoque e publicação. A vitrine indica se há unidades disponíveis. Os valores são exibidos em reais.
 
 ## Configurar o Supabase
 
