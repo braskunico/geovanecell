@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#10100f">
+  <title>Painel de atendimento e catálogo</title>
+  <link rel="stylesheet" href="panel.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="../config.js"></script>
+  <script defer src="../store-common.js"></script>
+  <script defer src="panel.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div>
+        <p class="shop-name" id="shop-name">Geovane Cell</p>
+        <h1>Painel da loja</h1>
+      </div>
+      <div class="actions">
+        <a class="button secondary" href="../">Ver vitrine</a>
+        <button class="secondary" id="logout" type="button" hidden>Sair</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <p id="notice" class="notice" role="status" aria-live="polite">Carregando painel…</p>
+    <section class="card login" id="signin" hidden aria-labelledby="login-title">
+      <h2 id="login-title">Entrar</h2>
+      <form id="login-form">
+        <label>E-mail <input name="email" type="email" autocomplete="username" required></label>
+        <label>Senha <input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Entrar no painel</button>
+      </form>
+    </section>
+
+    <div id="workspace" hidden>
+      <section class="card" aria-labelledby="store-title">
+        <h2 id="store-title">Dados da loja</h2>
+        <form id="store-form">
+          <div class="fields">
+            <label>Nome da loja <input name="name" required maxlength="70"></label>
+            <label>Frase da página inicial <input name="tagline" maxlength="120"></label>
+            <label>WhatsApp com DDI e DDD <input name="whatsapp" type="tel" placeholder="+55 (11) 99999-0000" maxlength="30"></label>
+            <label>Telefone com DDI e DDD <input name="phone" type="tel" placeholder="+55 (11) 3333-0000" maxlength="30"></label>
+            <label>Instagram <input name="instagram" maxlength="31" placeholder="@geovane.cell_"></label>
+            <label>Horário de atendimento <input name="hours" maxlength="180"></label>
+            <label class="full">Endereço completo <input name="address" maxlength="220" placeholder="Rua, número, bairro e cidade"></label>
+          </div>
+          <button type="submit">Salvar dados da loja</button>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="products-title">
+        <div class="section-top">
+          <h2 id="products-title">Produtos</h2>
+          <button type="button" id="new-product">Novo produto</button>
+        </div>
+        <form id="product-form" hidden>
+          <h3 id="editor-title">Novo produto</h3>
+          <div class="fields">
+            <label>Nome <input name="name" maxlength="100" required></label>
+            <label>Categoria
+              <select name="category" required>
+                <option>Xiaomi</option><option>Samsung</option><option>Apple</option>
+                <option>Motorola</option><option>Acessórios</option><option>Outros</option>
+              </select>
+            </label>
+            <label>Preço em reais <input name="price" inputmode="decimal" maxlength="12" placeholder="Ex.: 1499,90"></label>
+            <label>Foto, até 5 MB <input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+            <label class="full">Descrição <textarea name="description" rows="3" maxlength="600"></textarea></label>
+          </div>
+          <div class="checks">
+            <label><input name="available" type="checkbox" checked> Em estoque</label>
+            <label><input name="published" type="checkbox"> Mostrar na vitrine</label>
+            <label id="remove-photo-option" hidden><input name="remove_photo" type="checkbox"> Remover foto atual</label>
+          </div>
+          <div class="actions">
+            <button type="submit">Salvar produto</button>
+            <button class="secondary" id="cancel-product" type="button">Cancelar</button>
+          </div>
+        </form>
+        <p id="empty-products">Você ainda não cadastrou produtos.</p>
+        <ul class="inventory" id="inventory" role="list"></ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
