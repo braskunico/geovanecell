@@ -69,13 +69,21 @@
               </select>
             </label>
             <label>Preço em reais <input name="price" inputmode="decimal" maxlength="12" placeholder="Ex.: 1499,90"></label>
-            <label>Foto, até 5 MB <input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+            <label>Quantidade em estoque <input name="stock_quantity" type="number" inputmode="numeric" min="0" max="999999" step="1" value="0" required></label>
+            <div class="photo-field full">
+              <div>
+                <label>Anexar imagem do produto
+                  <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-help">
+                </label>
+                <p class="field-help" id="photo-help">JPG, PNG ou WebP, até 5 MB.</p>
+                <label id="remove-photo-option" class="remove-photo" hidden><input name="remove_photo" type="checkbox"> Remover imagem atual</label>
+              </div>
+              <img id="photo-preview" alt="Prévia da imagem do produto" hidden>
+            </div>
             <label class="full">Descrição <textarea name="description" rows="3" maxlength="600"></textarea></label>
           </div>
           <div class="checks">
-            <label><input name="available" type="checkbox" checked> Em estoque</label>
             <label><input name="published" type="checkbox"> Mostrar na vitrine</label>
-            <label id="remove-photo-option" hidden><input name="remove_photo" type="checkbox"> Remover foto atual</label>
           </div>
           <div class="actions">
             <button type="submit">Salvar produto</button>

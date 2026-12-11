@@ -10,6 +10,11 @@ let inventory = [];
 let editId = null;
 let newId = null;
 let pendingPhoto = null;
+let currentPhoto = '';
+let previewUrl = '';
+const photoInput = editor.elements.namedItem('photo');
+const removePhoto = editor.elements.namedItem('remove_photo');
+const photoExtensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 let busy = false;
 
 function notice(message, isError = false) {
@@ -94,7 +99,7 @@ function renderInventory() {
       product.category,
       store.money(product.price_cents),
       product.published ? 'Publicado' : 'Oculto',
-      product.available ? 'Em estoque' : 'Sem estoque',
+      product.stock_quantity == null ? 'Quantidade não informada' : product.stock_quantity + ' em estoque',
     ].join(' · ');
     copy.append(name, details);
     const edit = document.createElement('button');
@@ -130,6 +135,8 @@ function closeEditor() {
   editId = null;
   newId = null;
   pendingPhoto = null;
+  currentPhoto = '';
+  refreshPhotoPreview();
 }
 
 function openEditor(product) {
@@ -138,13 +145,15 @@ function openEditor(product) {
   editId = product?.id ?? null;
   newId = editId ?? crypto.randomUUID();
   byId('editor-title').textContent = product ? 'Editar produto' : 'Novo produto';
-  byId('remove-photo-option').hidden = !product?.image_path;
+  currentPhoto = store.photo(product?.image_path);
+  byId('remove-photo-option').hidden = !currentPhoto;
   if (product) {
     for (const key of ['name', 'category', 'description']) editor.elements.namedItem(key).value = product[key];
     editor.elements.namedItem('price').value = product.price_cents == null ? '' : (product.price_cents / 100).toFixed(2).replace('.', ',');
-    editor.elements.namedItem('available').checked = product.available;
+    editor.elements.namedItem('stock_quantity').value = product.stock_quantity ?? '';
     editor.elements.namedItem('published').checked = product.published;
   }
+  refreshPhotoPreview();
   editor.hidden = false;
   editor.elements.namedItem('name').focus();
 }
@@ -169,13 +178,41 @@ function priceInCents(input) {
   return Number(reais) * 100 + Number(cents.padEnd(2, '0'));
 }
 
-async function uploadPhoto(file) {
-  const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
-  if (!Object.hasOwn(extensions, file.type) || file.size > 5 * 1024 * 1024 || file.size === 0) {
-    throw new Error('Escolha uma imagem JPG, PNG ou WebP com até 5 MB.');
+function photoIsValid(file) {
+  return Object.hasOwn(photoExtensions, file.type) && file.size > 0 && file.size <= 5 * 1024 * 1024;
+}
+
+function refreshPhotoPreview() {
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  const file = photoInput.files[0];
+  previewUrl = file && photoIsValid(file) ? URL.createObjectURL(file) : '';
+  const image = byId('photo-preview');
+  const src = previewUrl || (removePhoto.checked ? '' : currentPhoto);
+  image.hidden = !src;
+  if (src) image.src = src;
+  else image.removeAttribute('src');
+}
+
+photoInput.addEventListener('change', () => {
+  if (photoInput.files[0] && !photoIsValid(photoInput.files[0])) {
+    photoInput.value = '';
+    notice('Escolha uma imagem JPG, PNG ou WebP com até 5 MB.', true);
+  } else if (photoInput.files[0]) {
+    removePhoto.checked = false;
+    notice('');
   }
+  refreshPhotoPreview();
+});
+
+removePhoto.addEventListener('change', () => {
+  if (removePhoto.checked) photoInput.value = '';
+  refreshPhotoPreview();
+});
+
+async function uploadPhoto(file) {
+  if (!photoIsValid(file)) throw new Error('Escolha uma imagem JPG, PNG ou WebP com até 5 MB.');
   if (pendingPhoto?.file === file) return pendingPhoto.path;
-  const path = crypto.randomUUID() + '.' + extensions[file.type];
+  const path = crypto.randomUUID() + '.' + photoExtensions[file.type];
   result(await db.storage.from(store.bucket).upload(path, file, { upsert: false, contentType: file.type }));
   pendingPhoto = { file, path };
   return path;
@@ -227,12 +264,16 @@ editor.addEventListener('submit', (event) => {
   if (!db || !newId) return;
   const values = new FormData(editor);
   run(async () => {
+    const quantity = values.get('stock_quantity').trim();
+    if (!/^\d{1,6}$/.test(quantity)) throw new Error('Informe uma quantidade inteira de 0 a 999.999.');
+    const stock = Number(quantity);
     const product = {
       name: values.get('name').trim(),
       category: values.get('category'),
       description: values.get('description').trim(),
       price_cents: priceInCents(values.get('price')),
-      available: values.has('available'),
+      stock_quantity: stock,
+      available: stock > 0,
       published: values.has('published'),
     };
     if (!product.name) throw new Error('Digite o nome do produto.');
